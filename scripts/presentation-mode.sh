@@ -1,22 +1,26 @@
 #!/bin/bash
-# presentation-mode.sh — Programs open fully opaque (no wallpaper showing
-# through them) while presenting / screen-sharing, then back to glass.
+# presentation-mode.sh — Every window goes fully opaque (no wallpaper showing
+# through it) while presenting / screen-sharing, then back to glass.
 #
-# MangoWC copies focused_opacity / unfocused_opacity (and window_rule opacity)
-# into each window when it MAPS and never re-applies them: reload_config and
-# setoption only reach windows opened afterwards (mango.c client init;
-# reset_option has no window-rule reapply). So this mode affects programs you
-# open (or reopen) after turning it on. It is also why zen-opacity-toggle.sh
-# never had a visible effect on the open Zen window.
-#
-# Live, no config file edited:
-#   - mango focused/unfocused_opacity -> 1.0: every program opened from now on
-#     maps opaque (LibreOffice, browsers, ...).
-#   - kitty -> background_opacity 1 on every instance, including open ones
-#     (kitty draws its own transparency and switches live over its socket).
-# OFF restores mango's values from mango/config.conf and kitty's from
-# kitty/current-theme.conf (no hardcoded defaults). Windows opened while the
-# mode was on stay opaque until reopened.
+# How (mango 0.19.6+):
+#   - mango: the mode is a config include. config.conf ends with
+#     `source_optional=~/.config/mango/archeotech-present.conf`; ON writes
+#     $XDG_RUNTIME_DIR/presentation-mode.conf (opacity 1.0 globally plus a
+#     catch-all window_rule, so per-app glass rules such as Zen's lose too),
+#     points that include at it and runs `mmsg dispatch reload_config`. Since
+#     0.19 a reload re-applies opacity to every OPEN window (reapply_property ->
+#     reset_fixed_rule_properties, drawn at the next frame), so LibreOffice,
+#     Godot, games and windows already open all go opaque at once. Being in the
+#     config, the mode also survives the reloads mango does by itself when
+#     config.conf changes (theme-switch, Settings): the old setoption approach
+#     was silently undone by those while the state file still said "on".
+#     The include is a symlink into $XDG_RUNTIME_DIR, so a fresh login always
+#     starts with the mode off, like the state file.
+#   - kitty -> background_opacity 1 on every instance (kitty draws its own
+#     transparency and switches live over its socket).
+# OFF removes the runtime file (the include then loads nothing), reloads, and
+# restores kitty from kitty/current-theme.conf: every window is glass again.
+# Side effect: a reload re-applies the monitor_rule lines, as SUPER+SHIFT+R does.
 #
 # Usage:
 #   presentation-mode.sh            Toggle (default)
@@ -27,16 +31,29 @@
 
 set -u
 
-MANGO_CONF="$HOME/.config/mango/config.conf"
 KITTY_THEME="$HOME/.config/kitty/current-theme.conf"
 STATE="${XDG_RUNTIME_DIR:-/tmp}/presentation-mode.state"
 RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+INCLUDE="$HOME/.config/mango/archeotech-present.conf"   # sourced by config.conf
+OVERRIDE="$RT/presentation-mode.conf"                    # what it points at
 
-conf_value() {   # first uncommented `key=value` in mango config.conf
-    grep -E "^$1=" "$MANGO_CONF" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '[:space:]'
+mango_reload() { mmsg dispatch reload_config >/dev/null 2>&1 || true; }
+
+mango_opaque_on() {
+    cat > "$OVERRIDE" <<'CONF'
+# Written by presentation-mode.sh (ON). Removed when the mode turns off.
+focused_opacity=1.0
+unfocused_opacity=1.0
+window_rule=focused_opacity:1.0,unfocused_opacity:1.0,app_id:.*
+CONF
+    ln -sfn "$OVERRIDE" "$INCLUDE"
+    mango_reload
 }
 
-set_opt() { mmsg dispatch "setoption,$1,$2" >/dev/null 2>&1; }
+mango_opaque_off() {
+    rm -f "$OVERRIDE"
+    mango_reload
+}
 
 kitty_opacity() {
     local sock
@@ -60,18 +77,16 @@ notify() {
 
 present_on() {
     kitty_opacity 1
-    set_opt focused_opacity 1.0
-    set_opt unfocused_opacity 1.0
+    mango_opaque_on
     echo "on" > "$STATE"
-    notify "󰐯 Presentation mode ON" "Programs you open now are opaque (reopen open ones)"
+    notify "󰐯 Presentation mode ON" "All windows are opaque"
 }
 
 present_off() {
     kitty_opacity "$(kitty_default_opacity)"
-    set_opt focused_opacity "$(conf_value focused_opacity)"
-    set_opt unfocused_opacity "$(conf_value unfocused_opacity)"
+    mango_opaque_off
     echo "off" > "$STATE"
-    notify "󰐯 Presentation mode OFF" "New programs open with glass again"
+    notify "󰐯 Presentation mode OFF" "Windows are glass again"
 }
 
 current_mode() { [ -f "$STATE" ] && cat "$STATE" || echo "off"; }
