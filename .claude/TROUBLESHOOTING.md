@@ -1664,3 +1664,15 @@ Fix: removed the loop (stow links unit files into an existing systemd/user folde
 deleted the 14 links after checking each pointed at its repo file, ran `stow -R`.
 **Never `ln -s` a file that lives under `config/`; add it to the repo and restow.**
 Check: `stow -n -v -t ~ config` prints nothing but the simulation warning.
+
+## Presentation mode leaves open windows glass (fixed 2026-12-03)
+Before mango 0.19, a window's opacity was fixed when it opened: setoption and
+reload_config only reached windows opened later, and mango's own auto-reload
+(any config.conf write, e.g. theme-switch) silently undid the setoption values.
+Fix (3d9cc2b): the mode is a config include (`source_optional=~/.config/mango/archeotech-present.conf`,
+last line of config.conf, symlinked into $XDG_RUNTIME_DIR) plus `reload_config`;
+0.19's reload re-applies opacity to every open window.
+**After a mango upgrade the OLD binary keeps running until logout** (Super+Shift+R
+does not restart it): the fix did nothing on 0.19.6-installed / 0.18.6-running.
+Check `mmsg get version` (the running one), not `mango -v` (the installed one).
+The script now warns when the running mango predates 0.19 (db2b64b).
