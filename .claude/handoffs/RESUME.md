@@ -1,9 +1,14 @@
-# Resume here (last updated 2026-11-24, Storage landed; next screensaver)
+# Resume here (last updated 2026-12-03, presentation mode fixed; next screensaver)
 
 Short state of play for a fresh session. Details live in logics; this file only
 says where to look and what is next. Update it at the end of each session (`/wrap`).
 
 ## Where things stand
+- **Presentation mode fixed (2026-12-03, dotfiles 3d9cc2b/db2b64b/fe29c21, shell e129704; pushed):**
+  every window, open ones included, goes opaque via a mango include
+  (`source_optional=~/.config/mango/archeotech-present.conf`, last line of config.conf) +
+  `reload_config`; needs the RUNNING mango >= 0.19 (`mmsg get version`; an upgrade only takes
+  effect after logout). Owner verified after a reboot. Note in TROUBLESHOOTING.md; req_019 report.
 - **Dark themes + wallpapers fixed (2026-11-24, shell dcdb715, 6825935, 718ea42, pushed):**
   dark theme.json files declare `family`/`flavor`/`mode`; GTK dark comes from
   `gtk-application-prefer-dark-theme` + gsettings `color-scheme` (GTK3 has no built-in
