@@ -75,7 +75,20 @@ notify() {
     return 0
 }
 
+# The running compositor, not the installed one: after a mango upgrade the old
+# binary keeps running until logout, and before 0.19 a reload never reaches
+# windows already open (2026-12-03: 0.19.6 installed, 0.18.6 still running).
+mango_too_old() {
+    local v
+    v=$(mmsg get version 2>/dev/null | sed -n 's/.*"version":"\([0-9.]*\).*/\1/p')
+    [ -n "$v" ] && [ "$(printf '0.19\n%s\n' "$v" | sort -V | head -1)" != "0.19" ]
+}
+
 present_on() {
+    if mango_too_old; then
+        notify "󰐯 Presentation mode: log out first" \
+            "Running mango is older than 0.19: open windows stay glass until you log out and back in"
+    fi
     kitty_opacity 1
     mango_opaque_on
     echo "on" > "$STATE"
