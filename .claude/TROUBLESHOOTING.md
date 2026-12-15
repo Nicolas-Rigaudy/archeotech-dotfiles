@@ -1676,3 +1676,20 @@ last line of config.conf, symlinked into $XDG_RUNTIME_DIR) plus `reload_config`;
 does not restart it): the fix did nothing on 0.19.6-installed / 0.18.6-running.
 Check `mmsg get version` (the running one), not `mango -v` (the installed one).
 The script now warns when the running mango predates 0.19 (db2b64b).
+
+## GTK apps hang on open: gvfsd-metadata wedged (item_186, 2026-12-15)
+Symptom: Thunar (Super+D), LibreOffice and other GTK apps stop opening, all at
+once. gdb on the stuck app shows the main thread in `g_dbus_proxy_call_sync`
+from `libgvfsdbus.so`, called by `gdk_pixbuf_loader_close`. `gvfsd-metadata`
+sits at hundreds of MB to GB RSS with minutes of CPU (1.3 GB, 78 min on 2026-11-24).
+**Fix: `pkill -x gvfsd-metadata`.** It restarts on demand at about 9 MB; every
+app recovers at once.
+Cause (reproduced in a private D-Bus session): `gio trash --empty` deletes
+through gvfsd-trash, and gvfsd-metadata gets one call per file. 100k files took
+it from 6 MB to 200 MB in 10 s; 200k files to 222 MB in 20 s and 9 min of CPU
+before it was killed. `gio trash <tree>` itself leaves it flat (one rename).
+Emptying with `rm -rf ~/.local/share/Trash/{files,info,expunged}` leaves it at 6 MB.
+Guards: `disk-report.sh` prints the rm command for the Trash and flags
+gvfsd-metadata above `GVFS_META_MAX_MB` (200); `disk-alert.sh` (hourly) sends a
+"File metadata service stuck" notice with the fix. Glycin, bwrap, fontconfig and
+environment.d were ruled out.
