@@ -7,6 +7,11 @@
 #   disk-report.sh --json     same entries as JSON (disk-alert.sh reads it)
 #   disk-report.sh --json --root   free space only, no scans (instant)
 #
+# Also reports gvfsd-metadata's memory (item_186): a wedged one (hundreds of
+# MB, busy) hangs GTK apps (Thunar, LibreOffice) on open. Above
+# GVFS_META_MAX_MB (default 200) the report prints the fix: pkill it, it
+# restarts on demand. Tests: DISK_REPORT_FAKE_GVFS_KB sets the RSS in KB.
+#
 # Groups:
 #   known  the usual suspects: pacman cache, paru builds, uv caches, Trash,
 #          ~/.cache dirs, journal, ~/Downloads, leftover cdx profiles,
@@ -50,6 +55,18 @@ if [[ $(findmnt -no FSTYPE /) == btrfs ]]; then
     meta_free_b=$(btrfs filesystem df -b / 2>/dev/null | awk -F'[=, ]+' '/^Metadata/ {for (i=1;i<=NF;i++) {if ($i=="total") t=$(i+1); if ($i=="used") u=$(i+1)}; print t-u}')
 fi
 
+# --- gvfsd-metadata (instant) ---------------------------------------------------
+gvfs_max_kb=$(( ${GVFS_META_MAX_MB:-200} * 1024 ))
+gvfs_kb=${DISK_REPORT_FAKE_GVFS_KB:-}
+if [[ -z $gvfs_kb ]]; then
+    gvfs_kb=0
+    for p in $(pgrep -x -u "$(id -u)" gvfsd-metadata); do
+        kb=$(ps -o rss= -p "$p" 2>/dev/null | tr -d ' ')
+        [[ $kb =~ ^[0-9]+$ ]] && (( kb > gvfs_kb )) && gvfs_kb=$kb
+    done
+fi
+gvfs_fix="pkill -x gvfsd-metadata"
+
 entries=()   # group<TAB>label<TAB>path<TAB>bytes<TAB>cleanup
 add() { entries+=("$1"$'\t'"$2"$'\t'"$3"$'\t'"$4"$'\t'"$5"); }
 home_partial=0
@@ -81,8 +98,11 @@ for d in "${UV_CACHE_DIR:-}" "${XDG_CACHE_HOME:-$HOME/.cache}/uv" "$HOME/.cdx/sh
     add known "uv cache (${d/#"$HOME"/\~})" "$d" "$(size "$d")" \
         "UV_CACHE_DIR='$d' uv cache prune  (or: uv cache clean)"
 done
+# rm, never `gio trash --empty`: that one deletes through gvfsd-trash and
+# floods gvfsd-metadata with one call per file (item_186).
 trash=${XDG_DATA_HOME:-$HOME/.local/share}/Trash
-add known "Trash" "$trash" "$(size "$trash")" "gio trash --empty"
+add known "Trash" "$trash" "$(size "$trash")" \
+    "rm -rf ${trash/#"$HOME"/\~}/{files,info,expunged}  (gone for good)"
 # Profile folders cdx renamed for removal but never deleted.
 for d in "$HOME"/.cdx/profiles/.*.remove.*; do
     [[ -d $d ]] || continue
@@ -132,7 +152,8 @@ if (( json )); then
     { (( ${#entries[@]} )) && printf '%s\n' "${entries[@]}"; } | jq -R -s \
         --argjson size "$size_b" --argjson used "$used_b" --argjson avail "$avail_b" \
         --argjson pct "$pct" --arg meta "$meta_free_b" --arg unalloc "$unalloc_b" \
-        --argjson partial "$home_partial" '
+        --argjson partial "$home_partial" \
+        --argjson gkb "$gvfs_kb" --argjson gmax "$gvfs_max_kb" --arg gfix "$gvfs_fix" '
         {
           generated: (now | todate),
           root: {size: $size, used: $used, free: $avail, used_pct: $pct,
@@ -140,6 +161,8 @@ if (( json )); then
                  btrfs_metadata_free: ($meta | tonumber? // null),
                  btrfs_unallocated: ($unalloc | tonumber? // null)},
           home_scan_partial: ($partial == 1),
+          gvfs_metadata: {rss: ($gkb * 1024), max: ($gmax * 1024),
+                          wedged: ($gkb > $gmax), fix: $gfix},
           entries: [ split("\n")[] | select(length > 0) | split("\t")
                      | {group: .[0], label: .[1], path: .[2],
                         bytes: (.[3] | tonumber? // null), cleanup: .[4]} ]
@@ -155,6 +178,10 @@ if [[ -n $meta_free_b ]]; then
     [[ $unalloc_b =~ ^[0-9]+$ ]] && (( unalloc_b < 1024*1024*1024 )) \
         && printf '  (no room to grow metadata: free space first, then: sudo btrfs balance start -dusage=50 /)'
     printf '\n'
+fi
+if (( gvfs_kb > gvfs_max_kb )); then
+    printf '\ngvfsd-metadata uses %s: GTK apps (Thunar, LibreOffice) may hang on open.\n' "$(h $((gvfs_kb * 1024)))"
+    printf '    fix: %s  (it restarts on demand)\n' "$gvfs_fix"
 fi
 for group in known home; do
     echo

@@ -73,6 +73,20 @@ fake 30 $((512 * 1024 * 1024)) $((20 * 1024 * 1024 * 1024))
 out=$("$ALERT" --dry-run)
 check "low metadata with room to grow is fine" '[[ $out == ok:* ]]'
 
+# --- gvfsd-metadata (item_186) -----------------------------------------------
+reset; fake 30
+jq '.gvfs_metadata = {rss: (1300 * 1048576), max: (200 * 1048576), wedged: true, fix: "pkill -x gvfsd-metadata"}' \
+    "$TMP/report.json" >"$TMP/g.json" && mv "$TMP/g.json" "$TMP/report.json"
+out=$("$ALERT" --dry-run)
+check "AC3: a wedged gvfsd-metadata is reported with the fix" \
+    '[[ $out == *"[gvfs-metadata]"*"1.3G"*"Fix: pkill -x gvfsd-metadata"* ]]'
+check "AC3: the disk check still runs after it" '[[ $out == *"ok: / 30% free"* ]]'
+"$ALERT" >/dev/null
+check "AC3: the notice is sent once, as System" '[[ $(sent_count) -eq 1 ]] && grep -q -- "-a System -u normal" "$SENT"'
+reset; fake 30
+out=$("$ALERT" --dry-run)
+check "AC3: no gvfs_metadata field means no notice" '[[ $out != *gvfs* ]]'
+
 # --- thresholds ---------------------------------------------------------------
 reset; fake 12
 out=$(DISK_WARN_PCT=10 "$ALERT" --dry-run)
@@ -106,6 +120,17 @@ check "largest home dir comes first" '[[ $(jq -r "[.entries[] | select(.group ==
 T=$(HOME=$H UV_CACHE_DIR='' "$REPORT")
 check "human report has the same labels as --json" \
     '[[ $T == *"pacman package cache"* && $T == *"\$HOME/Projects"* && $T == *"Nothing was deleted"* ]]'
+check "AC2 item_186: the Trash is emptied with rm, never gio" \
+    '[[ $(jq -r ".entries[] | select(.label == \"Trash\") | .cleanup" <<<"$J") == "rm -rf ~/.local/share/Trash/"* ]]'
+G=$(DISK_REPORT_FAKE_GVFS_KB=$((900 * 1024)) "$REPORT" --json --root)
+check "AC3: --json --root flags a 900 MB gvfsd-metadata" \
+    '[[ $(jq -r ".gvfs_metadata | \"\(.wedged) \(.fix)\"" <<<"$G") == "true pkill -x gvfsd-metadata" ]]'
+G=$(DISK_REPORT_FAKE_GVFS_KB=9000 "$REPORT" --json --root)
+check "AC3: a 9 MB gvfsd-metadata is fine" '[[ $(jq .gvfs_metadata.wedged <<<"$G") == false ]]'
+G=$(GVFS_META_MAX_MB=5 DISK_REPORT_FAKE_GVFS_KB=9000 "$REPORT" --json --root)
+check "AC3: GVFS_META_MAX_MB sets the threshold" '[[ $(jq .gvfs_metadata.wedged <<<"$G") == true ]]'
+T=$(HOME=$H UV_CACHE_DIR='' DISK_REPORT_FAKE_GVFS_KB=$((900 * 1024)) DISK_REPORT_TIMEOUT=5 "$REPORT")
+check "AC3: the human report prints the fix" '[[ $T == *"gvfsd-metadata uses 900.0M"*"fix: pkill -x gvfsd-metadata"* ]]'
 R=$("$REPORT" --json --root)
 check "--root is instant and has no entries" '[[ $(jq ".entries | length" <<<"$R") -eq 0 && $(jq .root.free_pct <<<"$R") =~ ^[0-9]+$ ]]'
 "$REPORT" --root >/dev/null 2>&1

@@ -8,6 +8,8 @@
 #   disk-warn      free <= DISK_WARN_PCT  (default 15)
 #   disk-critical  free <= DISK_CRIT_PCT  (default 8), or btrfs metadata has
 #                  under 1 GiB free with no unallocated space left to grow into
+# gvfs-metadata  gvfsd-metadata above GVFS_META_MAX_MB (default 200): a wedged
+#                one hangs GTK apps on open (item_186); the notice gives the fix.
 # Notifications go through update-notify.sh: once a day per kind at most.
 # The message (kept to ~3 toast lines) names the free space and the top three
 # consumers; disk-report.sh prints the cleanup command for each.
@@ -53,6 +55,14 @@ fi
 
 json=$(report --root)
 read -r free_pct free_b meta_b unalloc_b < <(jq -r '.root | "\(.free_pct) \(.free) \(.btrfs_metadata_free // -1) \(.btrfs_unallocated // -1)"' <<<"$json")
+
+# A wedged gvfsd-metadata is checked first: the disk check may exit early.
+if [[ $(jq -r '.gvfs_metadata.wedged // false' <<<"$json") == true ]]; then
+    g_rss=$(jq -r '.gvfs_metadata.rss' <<<"$json")
+    g_fix=$(jq -r '.gvfs_metadata.fix' <<<"$json")
+    "$here/update-notify.sh" "${dry[@]}" gvfs-metadata \
+        "gvfsd-metadata uses $(numfmt --to=iec --format='%.1f' "$g_rss"): GTK apps may hang. Fix: $g_fix"
+fi
 
 meta_tight=0
 gib=$((1024 * 1024 * 1024))

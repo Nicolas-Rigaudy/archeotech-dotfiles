@@ -6,7 +6,8 @@
 #   update-notify.sh [--dry-run] <kind> <message...>
 #
 # kind     a slug naming what needs the owner: tool-failed (user-tool job),
-#          disk-warn / disk-critical (disk-alert.sh; critical is sent critical).
+#          disk-warn / disk-critical / gvfs-metadata (disk-alert.sh; critical
+#          is sent critical).
 #          Kinds ending in -failed are sent critical (red, stays until dismissed).
 #          System update notices are arch-update's own and do not come here.
 # --dry-run  print the notification instead of sending it; leaves the state
@@ -39,6 +40,8 @@ case $kind in
     # disk-alert.sh (item_176)
     disk-warn)     title="Disk space low";     icon=drive-harddisk; app=System ;;
     disk-critical) title="Disk almost full";   icon=dialog-warning; app=System; urgency=critical ;;
+    # disk-alert.sh (item_186)
+    gvfs-metadata) title="File metadata service stuck"; icon=dialog-warning; app=System ;;
     *)             title="Updates: $kind";     icon=system-software-update ;;
 esac
 [[ $kind == *-failed ]] && urgency=critical
