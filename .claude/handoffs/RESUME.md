@@ -1,7 +1,28 @@
-# Resume here (last updated 2026-12-03, presentation mode fixed; next screensaver)
+# Resume here (last updated 2026-12-16, driver run: items 148, 120, 130 landed)
 
 Short state of play for a fresh session. Details live in logics; this file only
 says where to look and what is next. Update it at the end of each session (`/wrap`).
+
+
+## Driver run 2026-12-16 (no-hands backlog pass)
+- **Landed and closed:** item_148 wallpaper span (shell 8fe11bf), item_120 state-driven OSD
+  (closed on 7 weeks live with no issue), item_130 edit mode review (shell 69fa24a: library
+  between the edge mocks with scrolling sections, edge type selectors on hover or Tab focus,
+  Frame: Framed | Pill switch; editmode goldens updated). All pushed.
+- **item_158 (crow agents in cyberdeck):** shell side landed (591083a, `shot.sh --module DIR`).
+  The module gauge commit cd439e8 is lost; redo it in cr-0w-archeotech with the screensaver card
+  once the screensaver layout is picked. Stays In progress.
+- **Next In progress, oldest/closest first:** item_121 (40%, adopt native Quickshell services),
+  item_113 (40%), item_039 (37%); then Ready per road_001.
+- **Screensaver chain (items 161-165):** item_161 needs mockups rendered BEFORE the owner can pick
+  (layout, preview placement, overlay card). Build them as the next driver step, then send the
+  pick to the inbox with crow-signal question.
+- **Known, not fixed:** golden drift on main for settings-cyberdeck-netrunner (fails the same before
+  and after); at 720p the top mock's right zone runs into the clock in edit mode; plugin tiles that
+  ship a bar and a strip flavour show twice in the widget library; remote branch
+  `item164-screensaver-settings` still on origin (the guard blocks remote branch deletion; owner's call).
+- **desk-check hover tip:** the first pointer move after `ipc:editmode.open` can be dropped; add a
+  settle hover elsewhere (`sleep:3 hover:600,300 sleep:1 hover:X,Y hover:X+2,Y+2`).
 
 ## Where things stand
 - **Presentation mode fixed (2026-12-03, dotfiles 3d9cc2b/db2b64b/fe29c21, shell e129704; pushed):**
