@@ -45,7 +45,15 @@
 - Priority: Medium
 - Rationale: Set by scaffold input or defaulted for grooming.
 
+# Notes
+- 2026-12-15 autopilot run (branch `item164-screensaver-settings`): nothing built. Blocked on three prerequisites, all still Ready at 0%:
+  - The mockup pick (item_161, request AC6): the owner picks the picker, preview and card layout before the UI is built. No pick is recorded in Logics, the vault or the shot folders.
+  - The engine core (item_162): no `screensaver` IPC target or fullscreen host exists in archeotech-shell, so there is nothing to preview live or to start.
+  - The source plugins (item_163): no source manifest exists, so the picker has no sources to list or shuffle.
+- Next: render the item_161 options and get the owner's pick, build item_162 and item_163, then this item.
+
 # Executions
 | When | Runner | Run id | Title | State | PR | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15T15:28:17.629614+00:00 | cdx | 43dec31022b645368295b99cbabdf939 | autopilot-item_164_screensaver_settings_source_picker_shuffle_live_preview_timeout | succeeded |  |  |
 

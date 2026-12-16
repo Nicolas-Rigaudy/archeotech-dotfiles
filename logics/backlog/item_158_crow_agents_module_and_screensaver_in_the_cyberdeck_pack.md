@@ -1,13 +1,14 @@
 ## item_158_crow_agents_module_and_screensaver_in_the_cyberdeck_pack - crow agents module and screensaver in the cyberdeck pack
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: Ready
+> Status: In progress
 > Understanding: 90%
 > Confidence: 85%
-> Progress: 0%
+> Progress: 50%
 > Complexity: Medium
 > Theme: Identity packs
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
+> Indicators reviewed: 2026-12-15 16:45:24
 
 # AI Context
 - Summary: (unfilled: replace before this doc is used)
@@ -46,7 +47,15 @@
 - Priority: Low
 - Rationale: Set by scaffold input or defaulted for grooming.
 
+# Notes
+- 2026-12-15 autopilot run, not on main yet. Branches:
+  - `item-158-cyberdeck-native` in cr-0w-archeotech (commit cd439e8): crow-agents slot gauge as a segmented HUD bar (sheared under `list.slantBullets`), needs-you badge in the warning colour, display-font caps title and section heads, CR-0W name. The module already read Appearance tokens only. `test/render.sh` renders the three cyberdeck registers.
+  - `item-158-crow-cyberdeck` in archeotech-shell (commit bc66c43): `shot.sh --module DIR` so a module checkout renders without touching the live module symlink. tests/run.sh pass; bar goldens 0 px.
+- Renders: vault `CR-0W/Research/crow-agents-cyberdeck/` (panels-3-registers.png, pills-zoom.png, per-register busy shots).
+- Skipped: the screensaver part (terminal sources in register ANSI colours, CR-0W working card in pack panel style, scanline layer, screensaver mock). It needs the screensaver engine (item_085, items 161-165, unbuilt) and the item_161 mockup pick. AC1 is met for the pill and panel only.
+
 # Executions
 | When | Runner | Run id | Title | State | PR | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-15T15:45:56.633923+00:00 | cdx | 1d538d55142b40d29b84574f51de3d9c | autopilot-item_158_crow_agents_module_and_screensaver_in_the_cyberdeck_pack | succeeded |  |  |
 
