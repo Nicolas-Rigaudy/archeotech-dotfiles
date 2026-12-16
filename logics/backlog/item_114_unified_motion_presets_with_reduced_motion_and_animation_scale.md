@@ -1,10 +1,10 @@
 ## item_114_unified_motion_presets_with_reduced_motion_and_animation_scale - Unified motion presets with reduced motion and animation scale
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 90%
 > Confidence: 85%
-> Progress: 65%
+> Progress: 100%
 > Complexity: Medium
 > Theme: Motion
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
@@ -53,4 +53,5 @@
 - `task_061_unified_motion_presets_with_reduced_motion_and_animation_scale`
 
 # Notes
+- Closed 2026-12-16 by the project driver: delivered by task_061, shell b079787/69fc1a6, all on shell main since the 2026-10-27 merge train; the item stayed open only because the audit orchestrator is open.
 - Task `task_061_unified_motion_presets_with_reduced_motion_and_animation_scale` was finished via `logics-manager flow finish task` on 2026-10-21.

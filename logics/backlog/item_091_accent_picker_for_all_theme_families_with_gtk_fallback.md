@@ -1,10 +1,10 @@
 ## item_091_accent_picker_for_all_theme_families_with_gtk_fallback - Accent picker for all theme families with GTK fallback
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 70
 > Confidence: 70
-> Progress: 65%
+> Progress: 100%
 > Complexity: Medium
 > Theme: Theming
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
@@ -48,6 +48,7 @@
 - Rationale: Accent must work across all families before 1.0 (2026-09-28 audit)
 
 # Notes
+- Closed 2026-12-16 by the project driver: delivered by task_068, shell bd23c91, all on shell main since the 2026-10-27 merge train; the item stayed open only because the audit orchestrator is open.
 - Generated locally by logics-manager.
 - Task `task_068_accent_picker_for_all_theme_families_with_gtk_fallback` was finished via `logics-manager flow finish task` on 2026-10-21.
 

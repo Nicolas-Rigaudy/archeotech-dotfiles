@@ -1,10 +1,10 @@
 ## item_117_retire_angular_and_hud_test_packs_to_test_fixtures - Retire Angular and HUD test packs to test fixtures
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 90%
 > Confidence: 85%
-> Progress: 65%
+> Progress: 100%
 > Complexity: Low
 > Theme: Theming engine
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
@@ -50,4 +50,5 @@
 - `task_060_retire_angular_and_hud_test_packs_to_test_fixtures`
 
 # Notes
+- Closed 2026-12-16 by the project driver: delivered by task_060, shell 725511a, all on shell main since the 2026-10-27 merge train; the item stayed open only because the audit orchestrator is open.
 - Task `task_060_retire_angular_and_hud_test_packs_to_test_fixtures` was finished via `logics-manager flow finish task` on 2026-10-21.

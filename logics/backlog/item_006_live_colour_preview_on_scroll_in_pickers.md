@@ -1,10 +1,10 @@
 ## item_006_live_colour_preview_on_scroll_in_pickers - Live colour preview on scroll in pickers
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 90%
 > Confidence: 85%
-> Progress: 43%
+> Progress: 100%
 > Complexity: Medium
 > Theme: Picker feel
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
@@ -51,4 +51,5 @@
 - `task_066_live_colour_preview_on_scroll_in_pickers`
 
 # Notes
+- Closed 2026-12-16 by the project driver: delivered by task_066, shell fc69883/f686663, all on shell main since the 2026-10-27 merge train; the item stayed open only because the audit orchestrator is open.
 - Task `task_066_live_colour_preview_on_scroll_in_pickers` was finished via `logics-manager flow finish task` on 2026-10-21.
