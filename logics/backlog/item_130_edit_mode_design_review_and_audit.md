@@ -1,13 +1,14 @@
 ## item_130_edit_mode_design_review_and_audit - Edit mode design review and audit
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 90%
 > Confidence: 85%
-> Progress: 50%
+> Progress: 100%
 > Complexity: Medium
 > Theme: Polish
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
+> Indicators reviewed: 2026-12-16 15:34:17
 
 # AI Context
 - Summary: Owner-requested design review + audit of the builder edit mode (EditOverlay) after the 38b5167 rework; the Edit Mode banner still overlaps the bar clock (split out of item_109 on 2026-09-28).
@@ -41,7 +42,7 @@
 - Product brief(s): `prod_003_archeotech_1_0_after_the_2026_09_28_audit`
 - Architecture decision(s): (none yet)
 - Request: `req_005_2026_09_28_audit_upgrade_program`
-- Primary task(s): (none yet)
+- Primary task(s): `task_070_edit_mode_design_review_and_audit`
 
 # Priority
 - Priority: Medium
@@ -49,6 +50,7 @@
 
 # Notes
 - Generated locally by logics-manager.
+- Task `task_070_edit_mode_design_review_and_audit` was finished via `logics-manager flow finish task` on 2026-12-16.
 
 # Tasks
 - `task_070_edit_mode_design_review_and_audit`
