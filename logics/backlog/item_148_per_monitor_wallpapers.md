@@ -1,14 +1,14 @@
 ## item_148_per_monitor_wallpapers - Per-monitor wallpapers
 > From version: 1.0.0
 > Schema version: 1.0
-> Status: In progress
+> Status: Done
 > Understanding: 95%
 > Confidence: 85%
-> Progress: 70%
+> Progress: 100%
 > Complexity: High
 > Theme: Operator workflow and runtime integration
 > Reminder: Update status/understanding/confidence/progress and linked request/task references when you edit this doc.
-> Indicators reviewed: 2026-11-19 17:26:05
+> Indicators reviewed: 2026-12-16 15:11:48
 
 # AI Context
 - Summary: Per-screen wallpapers: a fit mode per output (fill, fill + anchor, fit + blur, fit + stretched edges), a different image per output, and a Span mode, edited from a monitor arrangement in Settings > Appearance > Wallpaper; wallpaper-set routes each image to its output.
@@ -52,8 +52,8 @@
 # Links
 - Product brief(s): `prod_003_archeotech_1_0_after_the_2026_09_28_audit`
 - Architecture decision(s): (none yet)
-- Request: `logics/request/req_006_wallpaper_modes.md`
-- Primary task(s): (none yet)
+- Request: `req_006_wallpaper_modes`
+- Primary task(s): `task_084_per_monitor_wallpapers`
 
 # Priority
 - Priority: Medium
@@ -66,6 +66,7 @@
 - Hybrid rationale: Derived from request `req_006_wallpaper_modes` and kept bounded to one coherent delivery slice.
 - Source file: `logics/request/req_006_wallpaper_modes.md`.
 - Generated locally by logics-manager.
+- Task `task_084_per_monitor_wallpapers` was finished via `logics-manager flow finish task` on 2026-12-16.
 
 # Tasks
 - `task_084_per_monitor_wallpapers`
