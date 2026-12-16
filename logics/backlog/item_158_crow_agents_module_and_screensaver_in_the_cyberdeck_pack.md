@@ -54,6 +54,8 @@
 - Renders: vault `CR-0W/Research/crow-agents-cyberdeck/` (panels-3-registers.png, pills-zoom.png, per-register busy shots).
 - Skipped: the screensaver part (terminal sources in register ANSI colours, CR-0W working card in pack panel style, scanline layer, screensaver mock). It needs the screensaver engine (item_085, items 161-165, unbuilt) and the item_161 mockup pick. AC1 is met for the pill and panel only.
 
+- 2026-12-16 driver: shell side landed on main (591083a, `shot.sh --module DIR`, tested once with the cr-0w-archeotech crow-agents checkout; branch and worktree removed). The module commit cd439e8 (segmented slot gauge) is in no repo or worktree any more: cr-0w-archeotech main (206509a) has the warning-colour badge and display-font title but not the segmented HUD gauge. Redo it in cr-0w-archeotech together with the screensaver card, once the screensaver layout is picked (item_161). Item stays In progress.
+
 # Executions
 | When | Runner | Run id | Title | State | PR | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
